@@ -1,0 +1,23 @@
+{
+  "name": "DevMetrics Dashboard",
+  "short_name": "DevMetrics",
+  "description": "Персональная панель управления разработчика: GitHub, кодинг, задачи, Pomodoro, чтение, аналитика.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "orientation": "any",
+  "lang": "ru-RU",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Задачи", "url": "/todos", "description": "Открыть канбан" },
+    { "name": "Pomodoro", "url": "/pomodoro?start=1", "description": "Запустить 25м фокус" },
+    { "name": "GitHub", "url": "/github", "description": "PRs/Issues" }
+  ],
+  "categories": ["productivity", "developer", "utilities"]
+}
