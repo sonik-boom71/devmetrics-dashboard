@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { XMLParser } from 'fast-xml-parser';
-import { db } from '@/lib/db';
+import { db, dbEnabled, tryDb } from '@/lib/db';
 import { requireUserId } from '@/lib/session';
 import { RssFeedSchema } from '@/lib/validation';
+import { demoFeeds } from '@/lib/demo-data';
 import type { RssItem } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -85,19 +86,25 @@ async function fetchFeed(url: string, title: string): Promise<RssItem[]> {
 
 export async function GET() {
   const userId = await requireUserId();
-  const feeds = await db.rssFeed.findMany({ where: { userId, enabled: true } });
+  const feeds = await tryDb(
+    (c) => c.rssFeed.findMany({ where: { userId, enabled: true } }),
+    demoFeeds(),
+  );
   const all = (await Promise.all(feeds.map((f) => fetchFeed(f.url, f.title)))).flat();
   all.sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt));
-  return NextResponse.json({ items: all.slice(0, 60), feeds });
+  return NextResponse.json({ items: all.slice(0, 60), feeds, demo: !dbEnabled });
 }
 
 export async function POST(req: Request) {
-  const userId = await requireUserId();
   const body = await req.json().catch(() => ({}));
   const parsed = RssFeedSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+  if (!dbEnabled) {
+    return NextResponse.json({ feed: { id: `demo-${Date.now()}`, enabled: true, ...parsed.data }, demo: true });
+  }
+  const userId = await requireUserId();
   const feed = await db.rssFeed.upsert({
     where: { userId_url: { userId, url: parsed.data.url } },
     update: { title: parsed.data.title, enabled: true },
@@ -107,6 +114,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (!dbEnabled) return NextResponse.json({ ok: true, demo: true });
   const userId = await requireUserId();
   const id = new URL(req.url).searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { dbEnabled, tryDb } from '@/lib/db';
 import { requireUserId } from '@/lib/session';
+import { demoArticles, demoPomodoroSessions, demoTechLogs, demoTodos } from '@/lib/demo-data';
 
 function toCsv(rows: Record<string, unknown>[]): string {
   if (!rows.length) return '';
@@ -18,12 +19,18 @@ function toCsv(rows: Record<string, unknown>[]): string {
 export async function GET(req: Request) {
   const userId = await requireUserId();
   const format = new URL(req.url).searchParams.get('format') ?? 'json';
-  const [todos, pomodoros, articles, techLogs] = await Promise.all([
-    db.todo.findMany({ where: { userId } }),
-    db.pomodoroSession.findMany({ where: { userId } }),
-    db.savedArticle.findMany({ where: { userId } }),
-    db.techLog.findMany({ where: { userId } }),
-  ]);
+
+  const todos = await tryDb((c) => c.todo.findMany({ where: { userId } }), demoTodos());
+  const pomodoros = await tryDb(
+    (c) => c.pomodoroSession.findMany({ where: { userId } }),
+    demoPomodoroSessions(),
+  );
+  const articles = await tryDb(
+    (c) => c.savedArticle.findMany({ where: { userId } }),
+    demoArticles(),
+  );
+  const techLogs = await tryDb((c) => c.techLog.findMany({ where: { userId } }), demoTechLogs());
+
   if (format === 'csv') {
     const csv =
       '# todos\n' +
@@ -43,6 +50,7 @@ export async function GET(req: Request) {
   }
   const payload = {
     exportedAt: new Date().toISOString(),
+    demo: !dbEnabled,
     todos,
     pomodoros,
     articles,

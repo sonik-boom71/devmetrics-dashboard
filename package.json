@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "build:vercel": "next build",
+    "postinstall": "prisma generate || echo 'prisma generate skipped'",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

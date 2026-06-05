@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { dbEnabled, tryDb } from '@/lib/db';
 import { requireUserId } from '@/lib/session';
+import { demoPomodoroSessions, demoTechLogs, demoTodos } from '@/lib/demo-data';
 
 export async function GET(req: Request) {
   const userId = await requireUserId();
@@ -8,22 +9,37 @@ export async function GET(req: Request) {
   const days = Math.min(Number(url.searchParams.get('days') ?? 30), 365);
   const since = new Date(Date.now() - days * 86400e3);
 
-  const [sessions, techLogs, todos] = await Promise.all([
-    db.pomodoroSession.findMany({
-      where: { userId, startedAt: { gte: since } },
-      select: { duration: true, startedAt: true, kind: true },
-    }),
-    db.techLog.findMany({
-      where: { userId, loggedAt: { gte: since } },
-      select: { tech: true, minutes: true, loggedAt: true },
-    }),
-    db.todo.findMany({ where: { userId }, select: { status: true, priority: true, tags: true } }),
-  ]);
+  const sessions = await tryDb(
+    (c) =>
+      c.pomodoroSession.findMany({
+        where: { userId, startedAt: { gte: since } },
+        select: { duration: true, startedAt: true, kind: true },
+      }),
+    demoPomodoroSessions()
+      .filter((s) => new Date(s.startedAt) >= since)
+      .map((s) => ({ duration: s.duration, startedAt: new Date(s.startedAt), kind: s.kind })),
+  );
+
+  const techLogs = await tryDb(
+    (c) =>
+      c.techLog.findMany({
+        where: { userId, loggedAt: { gte: since } },
+        select: { tech: true, minutes: true, loggedAt: true },
+      }),
+    demoTechLogs()
+      .filter((t) => new Date(t.loggedAt) >= since)
+      .map((t) => ({ tech: t.tech, minutes: t.minutes, loggedAt: new Date(t.loggedAt) })),
+  );
+
+  const todos = await tryDb(
+    (c) => c.todo.findMany({ where: { userId }, select: { status: true, priority: true, tags: true } }),
+    demoTodos().map((t) => ({ status: t.status, priority: t.priority, tags: t.tags })),
+  );
 
   const focusByDay = new Map<string, number>();
   for (const s of sessions) {
     if (s.kind !== 'work') continue;
-    const key = s.startedAt.toISOString().slice(0, 10);
+    const key = (s.startedAt instanceof Date ? s.startedAt : new Date(s.startedAt)).toISOString().slice(0, 10);
     focusByDay.set(key, (focusByDay.get(key) ?? 0) + Math.round(s.duration / 60));
   }
   const focusSeries: { date: string; minutes: number }[] = [];
@@ -53,5 +69,6 @@ export async function GET(req: Request) {
       sessions: sessions.filter((s) => s.kind === 'work').length,
       tasksDone: todos.filter((t) => t.status === 'done').length,
     },
+    demo: !dbEnabled,
   });
 }

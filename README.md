@@ -30,22 +30,36 @@
 
 ## Быстрый старт
 
+### Полностью без настройки (demo-режим)
+
 ```bash
-# 1) зависимости
 npm install
-
-# 2) переменные окружения
-cp .env.example .env
-#   (минимум — оставить DATABASE_URL и NEXTAUTH_SECRET, остальное опционально — работает demo-режим)
-
-# 3) база данных
-npx prisma migrate dev --name init
-npm run db:seed       # демо-данные (опционально)
-
-# 4) запуск
-npm run dev
-# открыть http://localhost:3000
+npm run dev    # http://localhost:3000
 ```
+
+UI работает полностью — задачи, Pomodoro, графики, GitHub-моки. Данные не сохраняются между запусками без БД.
+
+### Локально с полной персистентностью
+
+```bash
+cp .env.example .env                     # как минимум: DATABASE_URL и NEXTAUTH_SECRET
+npx prisma migrate dev --name init       # создаёт SQLite файл
+npm run db:seed                          # демо-данные (опционально)
+npm run dev
+```
+
+### Деплой на Vercel
+
+1. Импортируйте репозиторий в Vercel — он автоматически подхватит `vercel.json` и Next.js.
+2. **Без env** — деплой пройдёт, UI заработает в demo-режиме (всё видно, ничего не сохраняется).
+3. **С персистентностью** — создайте бесплатный Postgres на [Neon](https://neon.tech) и добавьте в Vercel Settings → Environment Variables:
+   ```
+   DATABASE_URL=postgresql://user:pass@host/db?sslmode=require
+   NEXTAUTH_SECRET=<длинная случайная строка: openssl rand -base64 32>
+   NEXTAUTH_URL=https://<your-project>.vercel.app
+   ```
+4. Для GitHub OAuth (вход + бэкап Gist) — создайте OAuth App в GitHub → Settings → Developer settings, callback `https://<your-project>.vercel.app/api/auth/callback/github`, и добавьте `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET`.
+5. При смене провайдера БД переключите `provider` в `prisma/schema.prisma` на `postgresql` и сделайте `npx prisma migrate deploy` локально или в build hook.
 
 ## Тесты
 

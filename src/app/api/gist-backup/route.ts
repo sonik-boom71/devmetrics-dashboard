@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { db } from '@/lib/db';
+import { authOptions, isAuthEnabled } from '@/lib/auth';
+import { db, dbEnabled } from '@/lib/db';
 import { requireUserId } from '@/lib/session';
 
 interface BackupPayload {
@@ -19,6 +19,12 @@ async function getAccessToken(userId: string): Promise<string | null> {
 }
 
 export async function POST() {
+  if (!isAuthEnabled || !dbEnabled) {
+    return NextResponse.json(
+      { error: 'Backup requires GitHub OAuth + database. Configure GITHUB_CLIENT_ID/SECRET and DATABASE_URL.' },
+      { status: 400 },
+    );
+  }
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: 'auth required' }, { status: 401 });
@@ -35,16 +41,11 @@ export async function POST() {
   const payload: BackupPayload = { todos, articles, pomodoros };
   const res = await fetch('https://api.github.com/gists', {
     method: 'POST',
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({
       description: `DevMetrics backup ${new Date().toISOString()}`,
       public: false,
-      files: {
-        'devmetrics-backup.json': { content: JSON.stringify(payload, null, 2) },
-      },
+      files: { 'devmetrics-backup.json': { content: JSON.stringify(payload, null, 2) } },
     }),
   });
   if (!res.ok) {
