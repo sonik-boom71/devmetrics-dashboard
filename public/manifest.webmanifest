@@ -1,7 +1,7 @@
 {
   "name": "DevMetrics Dashboard",
   "short_name": "DevMetrics",
-  "description": "Персональная панель управления разработчика: GitHub, кодинг, задачи, Pomodoro, чтение, аналитика.",
+  "description": "Персональная панель управления разработчика: GitHub, кодинг, задачи, Pomodoro, чтение, аналитика, утилиты.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -17,7 +17,18 @@
   "shortcuts": [
     { "name": "Задачи", "url": "/todos", "description": "Открыть канбан" },
     { "name": "Pomodoro", "url": "/pomodoro?start=1", "description": "Запустить 25м фокус" },
-    { "name": "GitHub", "url": "/github", "description": "PRs/Issues" }
+    { "name": "GitHub", "url": "/github", "description": "PRs/Issues" },
+    { "name": "Инструменты", "url": "/tools", "description": "Утилиты разработчика" }
   ],
+  "share_target": {
+    "action": "/api/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "categories": ["productivity", "developer", "utilities"]
 }

@@ -7,6 +7,7 @@ import {
   Activity,
   BarChart3,
   BookOpen,
+  Braces,
   Code2,
   Github,
   LayoutDashboard,
@@ -31,6 +32,7 @@ const NAV: NavItem[] = [
   { href: '/pomodoro', label: 'Pomodoro', icon: Timer, shortcut: 'g p' },
   { href: '/reading', label: 'Чтение', icon: BookOpen, shortcut: 'g r' },
   { href: '/analytics', label: 'Аналитика', icon: BarChart3, shortcut: 'g a' },
+  { href: '/tools', label: 'Утилиты', icon: Braces, shortcut: 'g u' },
   { href: '/settings', label: 'Настройки', icon: Settings, shortcut: 'g s' },
 ];
 

@@ -4,6 +4,9 @@ import { Providers } from '@/components/providers';
 import { Sidebar } from '@/components/sidebar';
 import { Topbar } from '@/components/topbar';
 import { PwaRegister } from '@/components/pwa-register';
+import { InstallPrompt } from '@/components/install-prompt';
+import { ShortcutsOverlay } from '@/components/shortcuts-overlay';
+import { NotificationsWatcher } from '@/features/notifications/notifications-watcher';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin', 'cyrillic'], variable: '--font-sans' });
@@ -46,6 +49,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <PwaRegister />
+          <InstallPrompt />
+          <ShortcutsOverlay />
+          <NotificationsWatcher />
         </Providers>
       </body>
     </html>

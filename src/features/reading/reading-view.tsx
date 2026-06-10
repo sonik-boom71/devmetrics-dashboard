@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookmarkPlus, BookOpen, ExternalLink, Plus, Rss, Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -43,6 +44,8 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 
 export function ReadingView() {
   const qc = useQueryClient();
+  const router = useRouter();
+  const params = useSearchParams();
   const feedQ = useQuery<{ items: RssItem[]; feeds: Feed[] }>({
     queryKey: ['rss'],
     queryFn: () => api('/api/rss'),
@@ -54,6 +57,25 @@ export function ReadingView() {
 
   const [search, setSearch] = React.useState('');
   const [addingFeed, setAddingFeed] = React.useState(false);
+
+  // PWA Share Target: ?save=<url>&title=<...>
+  React.useEffect(() => {
+    const saveUrl = params.get('save');
+    if (!saveUrl) return;
+    const title = params.get('title') ?? saveUrl;
+    const text = params.get('text') ?? '';
+    api('/api/articles', {
+      method: 'POST',
+      body: JSON.stringify({ url: saveUrl, title, excerpt: text.slice(0, 240), tags: 'shared' }),
+    })
+      .then(() => {
+        toast.success('Статья сохранена из Share Target');
+        void qc.invalidateQueries({ queryKey: ['articles'] });
+      })
+      .catch(() => toast.error('Не удалось сохранить ссылку'))
+      .finally(() => router.replace('/reading'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const addFeed = useMutation({
     mutationFn: (payload: { url: string; title: string }) =>

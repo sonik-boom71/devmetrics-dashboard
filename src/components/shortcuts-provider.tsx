@@ -16,6 +16,7 @@ const NAV_MAP: Record<string, string> = {
   'g r': '/reading',
   'g a': '/analytics',
   'g s': '/settings',
+  'g u': '/tools',
 };
 
 function isTypingTarget(el: EventTarget | null): boolean {

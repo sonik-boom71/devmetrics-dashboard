@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Cloud, Github, Palette, Settings as SettingsIcon, UploadCloud, Wand2 } from 'lucide-react';
+import { Bell, BellOff, Cloud, Github, Palette, Settings as SettingsIcon, UploadCloud, Volume2, VolumeX, Wand2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { useTheme } from '@/components/theme-provider';
+import { useNotifications } from '@/hooks/use-notifications';
+import { useSound } from '@/hooks/use-sound';
 import type { Theme } from '@/types';
 
 const THEMES: { value: Theme; label: string; swatch: string }[] = [
@@ -26,6 +28,8 @@ export default function SettingsPage() {
   const [pomodoroWork, setPomodoroWork] = React.useState(25);
   const [voice, setVoice] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
+  const notif = useNotifications();
+  const sound = useSound();
 
   const backup = async () => {
     setBusy(true);
@@ -100,6 +104,74 @@ export default function SettingsPage() {
             </div>
             <Switch checked={voice} onCheckedChange={setVoice} />
           </div>
+          <div className="flex items-center justify-between rounded-md border border-border p-3">
+            <div className="flex items-center gap-2">
+              {sound.enabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              <div>
+                <div className="font-medium">Звуковые эффекты</div>
+                <p className="text-xs text-muted-foreground">Pop на действия, фанфары на завершение Pomodoro</p>
+              </div>
+            </div>
+            <Switch checked={sound.enabled} onCheckedChange={sound.setEnabled} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            {notif.permission === 'granted' ? <Bell className="h-4 w-4 text-success" /> : <BellOff className="h-4 w-4" />}
+            Уведомления браузера
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge
+              variant={
+                notif.permission === 'granted'
+                  ? 'success'
+                  : notif.permission === 'denied'
+                    ? 'destructive'
+                    : 'muted'
+              }
+            >
+              {notif.permission === 'granted'
+                ? 'разрешены'
+                : notif.permission === 'denied'
+                  ? 'заблокированы'
+                  : notif.permission === 'unsupported'
+                    ? 'не поддерживаются'
+                    : 'не запрошены'}
+            </Badge>
+            {notif.permission !== 'granted' && notif.permission !== 'unsupported' ? (
+              <Button onClick={notif.request}>
+                <Bell className="h-4 w-4" /> Включить уведомления
+              </Button>
+            ) : null}
+            {notif.permission === 'granted' ? (
+              <>
+                <div className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-sm">
+                  <span>Активны</span>
+                  <Switch checked={notif.enabled} onCheckedChange={notif.setEnabled} />
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    notif.notify({
+                      title: 'DevMetrics · тест',
+                      body: 'Если вы это видите — уведомления настроены ✓',
+                    })
+                  }
+                >
+                  Тестовое уведомление
+                </Button>
+              </>
+            ) : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Будут приходить, когда появляется новый запрос на ревью PR и при завершении Pomodoro. Работают даже когда вкладка в фоне.
+          </p>
         </CardContent>
       </Card>
 

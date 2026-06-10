@@ -9,6 +9,7 @@ import {
   ReadingFeedPreview,
   WeatherCard,
 } from '@/features/dashboard/widgets';
+import { StreakCard } from '@/features/dashboard/streak-card';
 
 export default function HomePage() {
   return (
@@ -18,6 +19,8 @@ export default function HomePage() {
         description="Здесь вся ваша активность: GitHub, фокус-время, задачи, погода, лента, курсы."
         icon={<LayoutDashboard className="h-6 w-6 text-primary" />}
       />
+
+      <StreakCard />
 
       <GithubOverviewTiles />
 

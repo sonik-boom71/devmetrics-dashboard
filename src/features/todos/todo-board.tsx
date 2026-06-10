@@ -16,6 +16,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PRIORITY_LABELS, STATUS_LABELS, cn, csvParseTags, relativeTime } from '@/lib/utils';
 import type { Priority, TodoStatus } from '@/types';
+import { useConfetti } from '@/hooks/use-confetti';
+import { useSound } from '@/hooks/use-sound';
 
 interface Todo {
   id: string;
@@ -53,6 +55,8 @@ export function TodoBoard({ initialNewOpen = false }: { initialNewOpen?: boolean
 
   const [editing, setEditing] = React.useState<Todo | null>(null);
   const [creating, setCreating] = React.useState<boolean>(initialNewOpen);
+  const { burst } = useConfetti();
+  const { play } = useSound();
 
   const create = useMutation({
     mutationFn: (payload: Partial<Todo>) => api<{ todo: Todo }>('/api/todos', { method: 'POST', body: JSON.stringify(payload) }),
@@ -100,7 +104,14 @@ export function TodoBoard({ initialNewOpen = false }: { initialNewOpen?: boolean
   }, [data]);
 
   const onDrop = (status: TodoStatus, id: string) => {
+    const prev = data?.todos.find((t) => t.id === id);
     update.mutate({ id, status, position: (todosByStatus[status].length ?? 0) + 1 });
+    if (status === 'done' && prev && prev.status !== 'done') {
+      burst('side-cannons');
+      play('success');
+    } else {
+      play('pop');
+    }
   };
 
   return (

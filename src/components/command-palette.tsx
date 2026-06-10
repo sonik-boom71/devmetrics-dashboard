@@ -5,15 +5,27 @@ import { useRouter } from 'next/navigation';
 import { Command } from 'cmdk';
 import {
   BarChart3,
+  Binary,
   BookOpen,
+  Braces,
+  Clock,
   Code2,
+  Diff,
   DownloadCloud,
+  FileCode,
+  FileJson,
+  Fingerprint,
   Github,
+  KeyRound,
   LayoutDashboard,
   ListTodo,
   Palette,
   Plus,
+  QrCode,
+  Regex,
+  Send,
   Settings,
+  Sparkles,
   Sun,
   Timer,
   Trash2,
@@ -83,7 +95,26 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
       { id: 'nav:pomodoro', label: 'Открыть Pomodoro', group: 'Навигация', icon: Timer, shortcut: 'g p', run: () => router.push('/pomodoro') },
       { id: 'nav:reading', label: 'Открыть Чтение', group: 'Навигация', icon: BookOpen, shortcut: 'g r', run: () => router.push('/reading') },
       { id: 'nav:analytics', label: 'Открыть Аналитику', group: 'Навигация', icon: BarChart3, shortcut: 'g a', run: () => router.push('/analytics') },
+      { id: 'nav:tools', label: 'Открыть Утилиты разработчика', group: 'Навигация', icon: Braces, shortcut: 'g u', run: () => router.push('/tools') },
       { id: 'nav:settings', label: 'Открыть Настройки', group: 'Навигация', icon: Settings, shortcut: 'g s', run: () => router.push('/settings') },
+    ],
+    [router],
+  );
+
+  const toolActions: Action[] = React.useMemo(
+    () => [
+      { id: 'tool:json', label: 'Tool: JSON formatter / diff', group: 'Утилиты', icon: FileJson, run: () => router.push('/tools/json') },
+      { id: 'tool:regex', label: 'Tool: Regex tester', group: 'Утилиты', icon: Regex, run: () => router.push('/tools/regex') },
+      { id: 'tool:jwt', label: 'Tool: JWT decoder', group: 'Утилиты', icon: KeyRound, run: () => router.push('/tools/jwt') },
+      { id: 'tool:encode', label: 'Tool: Base64 / URL / HTML', group: 'Утилиты', icon: Binary, run: () => router.push('/tools/encode') },
+      { id: 'tool:cron', label: 'Tool: Cron builder', group: 'Утилиты', icon: Clock, run: () => router.push('/tools/cron') },
+      { id: 'tool:uuid', label: 'Tool: UUID / nanoid / ULID', group: 'Утилиты', icon: Fingerprint, run: () => router.push('/tools/uuid') },
+      { id: 'tool:http', label: 'Tool: HTTP playground', group: 'Утилиты', icon: Send, run: () => router.push('/tools/http') },
+      { id: 'tool:markdown', label: 'Tool: Markdown viewer', group: 'Утилиты', icon: FileCode, run: () => router.push('/tools/markdown') },
+      { id: 'tool:diff', label: 'Tool: Diff viewer', group: 'Утилиты', icon: Diff, run: () => router.push('/tools/diff') },
+      { id: 'tool:color', label: 'Tool: Color palette + contrast', group: 'Утилиты', icon: Palette, run: () => router.push('/tools/color') },
+      { id: 'tool:qr', label: 'Tool: QR generator', group: 'Утилиты', icon: QrCode, run: () => router.push('/tools/qr') },
+      { id: 'tool:lighthouse', label: 'Tool: Lighthouse', group: 'Утилиты', icon: Sparkles, run: () => router.push('/tools/lighthouse') },
     ],
     [router],
   );
@@ -162,8 +193,8 @@ export function CommandPaletteProvider({ children }: { children: React.ReactNode
   );
 
   const allActions = React.useMemo(
-    () => [...navActions, ...quickActions, ...themeActions, ...systemActions, ...dynamicActions],
-    [navActions, quickActions, themeActions, systemActions, dynamicActions],
+    () => [...navActions, ...toolActions, ...quickActions, ...themeActions, ...systemActions, ...dynamicActions],
+    [navActions, toolActions, quickActions, themeActions, systemActions, dynamicActions],
   );
 
   const value = React.useMemo<PaletteState>(

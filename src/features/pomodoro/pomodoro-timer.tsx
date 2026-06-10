@@ -11,6 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import { formatDuration, formatMinutes, relativeTime, cn } from '@/lib/utils';
+import { useConfetti } from '@/hooks/use-confetti';
+import { useSound } from '@/hooks/use-sound';
 
 type Kind = 'work' | 'short' | 'long';
 
@@ -54,6 +56,8 @@ export function PomodoroTimer({ autoStart = false }: { autoStart?: boolean }) {
   const [remaining, setRemaining] = React.useState<number>(planned);
   const [running, setRunning] = React.useState<boolean>(false);
   const intervalRef = React.useRef<number | null>(null);
+  const { burst } = useConfetti();
+  const { play } = useSound();
 
   React.useEffect(() => {
     const p = PRESETS[kind].minutes * 60;
@@ -97,15 +101,18 @@ export function PomodoroTimer({ autoStart = false }: { autoStart?: boolean }) {
         completeMutation.mutate({ duration });
         toast.success(completedAuto ? '🎉 Pomodoro завершён!' : 'Сессия сохранена');
         if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-          new Notification('DevMetrics', { body: `Сессия ${PRESETS[kind].label} закончилась` });
+          new Notification('DevMetrics', {
+            body: `Сессия ${PRESETS[kind].label} закончилась (${formatDuration(duration)})`,
+            icon: '/icon.svg',
+            tag: 'pomodoro-end',
+          });
         }
-        try {
-          new Audio(
-            'data:audio/wav;base64,UklGRhwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=',
-          )
-            .play()
-            .catch(() => {});
-        } catch {}
+        if (completedAuto && kind === 'work') {
+          burst('celebrate');
+          play('pomodoro-end');
+        } else {
+          play('ding');
+        }
       }
       setRemaining(planned);
     },
